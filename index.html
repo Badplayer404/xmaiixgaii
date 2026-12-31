@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gửi Mai — Chúc Mừng Năm Mới 2027 ❤️</title>
+    <style>
+        /* Reset cơ bản & màu nền hồng pastel dịu nhẹ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(150deg, #ffe6ee 0%, #ffd1dc 50%, #fce4ec 100%);
+            color: #4a1c2f;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 16px;
+            position: relative;
+        }
+
+        /* TẤT CẢ các lớp nền trang trí & canvas pháo giấy KHÔNG BAO GIỜ chặn click */
+        .decor-layer,
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-float {
+            position: absolute;
+            bottom: -48px;
+            opacity: 0;
+            user-select: none;
+            pointer-events: none;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% { opacity: 0.72; }
+            85% { opacity: 0.72; }
+            100% {
+                transform: translateY(-112vh) rotate(360deg) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        /* Nút bật/tắt âm thanh nổi ở góc trên bên phải */
+        .audio-toggle {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 50;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid #fbcfe8;
+            background: rgba(255, 255, 255, 0.94);
+            box-shadow: 0 6px 18px rgba(225, 29, 72, 0.16);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .audio-toggle:active {
+            transform: scale(0.92);
+        }
+
+        /* Khung thẻ chính luôn nằm trên các lớp nền */
+        .app-wrapper {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        /* Quản lý 5 slide bằng class .active rõ ràng */
+        .slide {
+            display: none;
+            position: relative;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid rgba(255, 255, 255, 0.98);
+            border-radius: 28px;
+            padding: 28px 22px;
+            box-shadow: 0 20px 48px rgba(244, 114, 182, 0.24);
+            text-align: center;
+        }
+
+        .slide.active {
+            display: block;
+            animation: slideIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes slideIn {
+            0% { opacity: 0; transform: scale(0.94) translateY(12px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.08); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.08); }
+            70% { transform: scale(1); }
+        }
+
+        .heartbeat {
+            animation: heartbeat 2.2s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        /* Đảm bảo mọi nút bấm đều nổi lên trên, dễ bấm và không bị che phủ */
+        button {
+            position: relative;
+            z-index: 30;
+            cursor: pointer;
+            touch-action: manipulation;
+            font-family: inherit;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Khung tròn video / emoji ở Slide 1 */
+        .media-circle {
+            width: 148px;
+            height: 148px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #ffe4ec;
+            border: 4px solid #ffffff;
+            box-shadow: inset 0 4px 12px rgba(244, 114, 182, 0.22);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .media-circle video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .emoji-fallback {
+            font-size: 66px;
+            line-height: 1;
+        }
+
+        .emoji-badge {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: #ffe4ec;
+            border: 4px solid #ffffff;
+            box-shadow: inset 0 4px 10px rgba(244, 114, 182, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+        }
+
+        .title-main {
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-size: 30px;
+            font-weight: 700;
+            color: #e11d48;
+            line-height: 1.28;
+            margin-bottom: 10px;
+        }
+
+        .plead-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: #db2777;
+            min-height: 26px;
+            margin-bottom: 22px;
+            line-height: 1.48;
+        }
+
+        .hub-subtitle {
+            font-size: 15px;
+            font-weight: 500;
+            color: #be185d;
+            line-height: 1.55;
+            margin-bottom: 22px;
+        }
+
+        /* Vùng nút bấm ở Slide 1 */
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-height: 64px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 18px;
+            font-weight: 700;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #e11d48 0%, #ec4899 100%);
+            color: #ffffff;
+            font-size: 17px;
+            padding: 14px 26px;
+            box-shadow: 0 8px 22px rgba(225, 29, 72, 0.34);
+        }
+
+        .btn-yes:active {
+            transform: scale(0.96);
+        }
+
+        .btn-no {
+            background: #fff1f5;
+            color: #e11d48;
+            border: 1.5px solid #fecdd3;
+            font-size: 16px;
+            padding: 13px 22px;
+            box-shadow: 0 4px 12px rgba(244, 114, 182, 0.14);
+        }
+
+        /* 2 thẻ chọn ở Slide 2 */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .menu-card {
+            background: #ffffff;
+            border: 2px solid #fecdd3;
+            border-radius: 20px;
+            padding: 20px 12px;
+            text-align: center;
+            box-shadow: 0 6px 18px rgba(244, 114, 182, 0.12);
+            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .menu-card:hover {
+            background: #fff5f8;
+            border-color: #fb7185;
+        }
+
+        .menu-card:active {
+            transform: scale(0.96);
+        }
+
+        .menu-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .menu-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #e11d48;
+            margin-bottom: 4px;
+        }
+
+        .menu-desc {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #db2777;
+        }
+
+        /* Thanh tiêu đề ở Slide 3, 4, 5 */
+        .screen-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .screen-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-size: 24px;
+            font-weight: 700;
+            color: #e11d48;
+            text-align: left;
+        }
+
+        .btn-back {
+            border: none;
+            background: #ffe4ec;
+            color: #e11d48;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 9px 14px;
+            border-radius: 999px;
+            white-space: nowrap;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-back:hover {
+            background: #fecdd3;
+        }
+
+        .btn-back:active {
+            transform: scale(0.95);
+        }
+
+        /* Nội dung lá thư chỉ đọc (Slide 3) */
+        .letter-paper {
+            background: linear-gradient(180deg, #fffdfd 0%, #fff4f8 100%);
+            border: 1.5px solid #fbcfe8;
+            border-radius: 20px;
+            padding: 20px 18px;
+            text-align: left;
+            font-size: 15px;
+            line-height: 1.68;
+            color: #701a3c;
+            white-space: pre-line;
+            max-height: 62vh;
+            overflow-y: auto;
+            box-shadow: inset 0 2px 10px rgba(244, 114, 182, 0.1);
+        }
+
+        /* Giao diện nhập mật khẩu (Slide 4) */
+        .lock-badge {
+            width: 92px;
+            height: 92px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: #ffe4ec;
+            border: 4px solid #ffffff;
+            box-shadow: inset 0 4px 12px rgba(244, 114, 182, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+        }
+
+        .password-heading {
+            font-size: 19px;
+            font-weight: 700;
+            color: #e11d48;
+            margin-bottom: 6px;
+        }
+
+        .password-hint {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #be185d;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .password-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 13px 46px 13px 16px;
+            border-radius: 16px;
+            border: 2px solid #fecdd3;
+            background: #fff9fb;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            color: #4a1c2f;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .password-input:focus {
+            border-color: #fb7185;
+            box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.16);
+        }
+
+        .password-input::placeholder {
+            color: #d98aa4;
+            font-weight: 500;
+        }
+
+        .toggle-pw-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            font-size: 18px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 35;
+        }
+
+        .password-error {
+            font-size: 13px;
+            font-weight: 600;
+            color: #e11d48;
+            min-height: 20px;
+            line-height: 1.4;
+        }
+
+        /* Khung ảnh & hộp chúc mừng nhận thưởng (Slide 5) */
+        .gift-frame {
+            width: 100%;
+            min-height: 220px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid #ffffff;
+            background: #fff1f5;
+            box-shadow: 0 8px 24px rgba(244, 114, 182, 0.2);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gift-frame img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gift-svg-fallback {
+            width: 100%;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #be185d;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .reward-box {
+            background: linear-gradient(180deg, #fff5f8 0%, #ffe4ec 100%);
+            border: 2px dashed #fb7185;
+            border-radius: 20px;
+            padding: 16px;
+            margin: 12px 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: #881337;
+            line-height: 1.6;
+        }
+
+        .reward-box strong {
+            color: #e11d48;
+            font-weight: 700;
+        }
+
+        .gift-caption {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #9d174d;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 380px) {
+            .slide { padding: 24px 16px; }
+            .title-main { font-size: 26px; }
+            .menu-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Lớp trang trí nền & canvas pháo giấy (pointer-events: none; z-index: 0;) -->
+    <div id="decor-layer" class="decor-layer" aria-hidden="true"></div>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Nhạc nền tùy chọn (chỉ phát sau khi người dùng chạm) -->
+    <audio id="bg-music" src="music.mp3" loop preload="none"></audio>
+
+    <!-- Nút bật/tắt âm thanh -->
+    <button id="btn-audio-toggle" class="audio-toggle" type="button" data-action="toggle-audio" aria-label="Bật hoặc tắt âm thanh">🔊</button>
+
+    <main class="app-wrapper">
+        <!-- SLIDE 1: MÀN HÌNH HỎI -->
+        <section id="slide-1" class="slide active">
+            <div class="media-circle">
+                <video id="intro-video" src="video_1.mp4" autoplay loop muted playsinline></video>
+                <div id="intro-fallback" class="emoji-fallback heartbeat hidden" role="img" aria-label="Gấu bông">🧸</div>
+            </div>
+
+            <h1 class="title-main">Mai có yêu Tú không?</h1>
+            <p id="plead-text" class="plead-text">Chọn thật lòng nha Mai ơi 💕</p>
+
+            <div class="button-group">
+                <button id="btn-yes" class="btn btn-yes" type="button" data-action="yes">Coáa Mai yêu Tú</button>
+                <button id="btn-no" class="btn btn-no" type="button" data-action="no">Mai hog yêu Tú</button>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: MENU TRUNG TÂM -->
+        <section id="slide-2" class="slide">
+            <div class="emoji-badge heartbeat" role="img" aria-label="Mặt cười tim">🥰</div>
+            <h2 class="title-main">Chúc mừng năm mới 2027 ✨</h2>
+            <p class="hub-subtitle">
+                Tú cảm ơn Mai nhiều lắm! ❤️<br>
+                Tú có chuẩn bị 2 phần nhỏ dành riêng cho Mai nè:
+            </p>
+
+            <div class="menu-grid">
+                <button id="btn-open-letter" class="menu-card" type="button" data-action="open-letter">
+                    <div class="menu-icon">💌</div>
+                    <div class="menu-title">Lá thư</div>
+                    <div class="menu-desc">Lời Tú gửi Mai</div>
+                </button>
+
+                <button id="btn-open-gift" class="menu-card" type="button" data-action="open-gift">
+                    <div class="menu-icon">🎁</div>
+                    <div class="menu-title">Món quà</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: LÁ THƯ (CHỈ ĐỌC 100%) -->
+        <section id="slide-3" class="slide">
+            <div class="screen-header">
+                <h3 class="screen-title">💌 Lá thư</h3>
+                <button id="btn-back-from-letter" class="btn-back" type="button" data-action="back-hub">← Quay lại</button>
+            </div>
+
+            <div class="letter-paper">Mai thương mến,
+
+Cảm ơn Mai đã bấm "Coáa Mai yêu Tú" và làm cho khoảnh khắc đón năm mới này của Tú trở nên đặc biệt hơn bao giờ hết.
+Nghĩ lại những lúc mới bắt đầu yêu, Tú vẫn thấy mình thật vụng về — nhiều khi lúng túng chẳng biết nói sao cho khéo, đôi lúc còn làm Mai phải bận lòng. Cảm ơn Mai vì đã luôn kiên nhẫn, bao dung và dịu dàng ở bên Tú.
+Bước sang năm mới 2027, Tú chẳng mong gì lớn lao, chỉ chúc Mai luôn bình an, rạng rỡ, và mong hai đứa mình sẽ cùng nhau viết tiếp thật nhiều kỷ niệm thật đẹp.
+
+Chúc mừng năm mới, thương Mai nhiều lắm,
+Tú ❤️</div>
+        </section>
+
+        <!-- SLIDE 4: MÓN QUÀ — NHẬP MẬT KHẨU -->
+        <section id="slide-4" class="slide">
+            <div class="screen-header">
+                <h3 class="screen-title">🎁 Món quà</h3>
+                <button id="btn-back-from-gift" class="btn-back" type="button" data-action="back-hub">← Quay lại</button>
+            </div>
+
+            <div class="lock-badge heartbeat" role="img" aria-label="Ổ khóa bí mật">🔐</div>
+            <h4 class="password-heading">Nhập mật khẩu để mở khóa quà</h4>
+            <p class="password-hint">Gợi ý: Câu nói ngọt ngào gồm 3 chữ mà Tú luôn muốn nghe...</p>
+
+            <form id="password-form" class="password-form" autocomplete="off">
+                <div class="input-wrapper">
+                    <input
+                        id="password-input"
+                        class="password-input"
+                        type="password"
+                        placeholder="Nhập mật khẩu..."
+                        aria-label="Mật khẩu mở khóa quà"
+                    >
+                    <button id="btn-toggle-pw" class="toggle-pw-btn" type="button" data-action="toggle-pw" aria-label="Hiện hoặc ẩn mật khẩu">👁️</button>
+                </div>
+
+                <p id="password-error" class="password-error" aria-live="polite"></p>
+
+                <button id="btn-unlock-gift" class="btn btn-yes" type="button" data-action="unlock-gift">Mở khóa quà 🎁</button>
+            </form>
+        </section>
+
+        <!-- SLIDE 5: CHÚC MỪNG MỞ KHÓA THÀNH CÔNG -->
+        <section id="slide-5" class="slide">
+            <div class="screen-header">
+                <h3 class="screen-title">🎉 Chúc mừng Mai!</h3>
+                <button id="btn-back-from-reward" class="btn-back" type="button" data-action="back-hub">← Quay lại</button>
+            </div>
+
+            <div class="gift-frame">
+                <img id="gift-image" src="gift.jpg" alt="Món quà Tú tặng Mai">
+                <div id="gift-fallback" class="gift-svg-fallback hidden">
+                    <svg width="112" height="112" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="20" y="54" width="80" height="52" rx="10" fill="#fb7185"/>
+                        <rect x="52" y="54" width="16" height="52" fill="#fff1f5"/>
+                        <g transform="rotate(-14 35 42)">
+                            <rect x="14" y="28" width="92" height="18" rx="8" fill="#f43f5e"/>
+                            <path d="M60 28C45 8 28 18 39 28H60Z" fill="#fda4af"/>
+                            <path d="M60 28C75 8 92 18 81 28H60Z" fill="#fda4af"/>
+                            <circle cx="60" cy="28" r="5.5" fill="#ffe4ec"/>
+                        </g>
+                        <text x="16" y="22" font-size="14">✨</text>
+                        <text x="92" y="20" font-size="14">💖</text>
+                        <text x="8" y="64" font-size="12">✨</text>
+                        <text x="98" y="62" font-size="12">✨</text>
+                    </svg>
+                    <span>Món quà đặc biệt đã được mở khóa 🎁</span>
+                </div>
+            </div>
+
+            <div class="reward-box">
+                <strong>Chụp màn hình mục này gửi cho Tú để nhận được phần thưởng nhé! 🎁📸</strong>
+            </div>
+
+            <p class="gift-caption">Chúc mừng năm mới 2027 rạng rỡ bên nhau nha Mai yêu! ❤️</p>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            'use strict';
+
+            // 1. Lấy các phần tử giao diện
+            var slides = {
+                1: document.getElementById('slide-1'),
+                2: document.getElementById('slide-2'),
+                3: document.getElementById('slide-3'),
+                4: document.getElementById('slide-4'),
+                5: document.getElementById('slide-5')
+            };
+
+            var btnYes = document.getElementById('btn-yes');
+            var btnNo = document.getElementById('btn-no');
+            var pleadText = document.getElementById('plead-text');
+            var btnOpenLetter = document.getElementById('btn-open-letter');
+            var btnOpenGift = document.getElementById('btn-open-gift');
+            var btnBackFromLetter = document.getElementById('btn-back-from-letter');
+            var btnBackFromGift = document.getElementById('btn-back-from-gift');
+            var btnBackFromReward = document.getElementById('btn-back-from-reward');
+            var passwordForm = document.getElementById('password-form');
+            var passwordInput = document.getElementById('password-input');
+            var passwordError = document.getElementById('password-error');
+            var btnTogglePw = document.getElementById('btn-toggle-pw');
+            var btnUnlockGift = document.getElementById('btn-unlock-gift');
+            var btnAudioToggle = document.getElementById('btn-audio-toggle');
+            var bgMusic = document.getElementById('bg-music');
+
+            // Hàm chuyển slide rõ ràng bằng class .active
+            function goToSlide(number) {
+                Object.keys(slides).forEach(function (key) {
+                    var el = slides[key];
+                    if (!el) return;
+                    if (Number(key) === number) {
+                        el.classList.add('active');
+                    } else {
+                        el.classList.remove('active');
+                    }
+                });
+            }
+
+            // 2. Xử lý dự phòng video Slide 1 & ảnh Slide 5
+            var introVideo = document.getElementById('intro-video');
+            var introFallback = document.getElementById('intro-fallback');
+            if (introVideo && introFallback) {
+                introVideo.addEventListener('error', function () {
+                    introVideo.classList.add('hidden');
+                    introFallback.classList.remove('hidden');
+                });
+            }
+
+            var giftImage = document.getElementById('gift-image');
+            var giftFallback = document.getElementById('gift-fallback');
+            if (giftImage && giftFallback) {
+                giftImage.addEventListener('error', function () {
+                    giftImage.classList.add('hidden');
+                    giftFallback.classList.remove('hidden');
+                });
+            }
+
+            // 3. Hệ thống âm thanh tách biệt hoàn toàn (bọc try/catch, không bao giờ chặn UI)
+            var isMuted = false;
+            var musicAttempted = false;
+            var audioCtx = null;
+            var musicBoxTimer = null;
+            var musicBoxNoteIdx = 0;
+            var musicBoxMelody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46];
+
+            function getAudioCtx() {
+                try {
+                    var Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return null;
+                    if (!audioCtx) audioCtx = new Ctx();
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(function () {});
+                    }
+                    return audioCtx;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function playTone(freq, duration, volume, delay) {
+                if (isMuted) return;
+                try {
+                    var ctx = getAudioCtx();
+                    if (!ctx) return;
+                    var now = ctx.currentTime + (delay || 0);
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(volume || 0.07, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                } catch (e) {}
+            }
+
+            function playBoopSound() {
+                try {
+                    playTone(320, 0.12, 0.08, 0);
+                    playTone(220, 0.1, 0.05, 0.05);
+                } catch (e) {}
+            }
+
+            function playChimeSound() {
+                try {
+                    playTone(523.25, 0.28, 0.07, 0);
+                    playTone(659.25, 0.3, 0.06, 0.07);
+                    playTone(783.99, 0.38, 0.06, 0.14);
+                    playTone(1046.5, 0.45, 0.05, 0.21);
+                } catch (e) {}
+            }
+
+            function playErrorSound() {
+                try {
+                    playTone(260, 0.12, 0.07, 0);
+                    playTone(200, 0.18, 0.06, 0.09);
+                } catch (e) {}
+            }
+
+            function startMusicBoxFallback() {
+                if (musicBoxTimer || isMuted) return;
+                try {
+                    musicBoxTimer = setInterval(function () {
+                        if (isMuted) return;
+                        var freq = musicBoxMelody[musicBoxNoteIdx % musicBoxMelody.length];
+                        musicBoxNoteIdx += 1;
+                        playTone(freq, 0.55, 0.025, 0);
+                    }, 620);
+                } catch (e) {}
+            }
+
+            function stopMusicBoxFallback() {
+                try {
+                    if (musicBoxTimer) {
+                        clearInterval(musicBoxTimer);
+                        musicBoxTimer = null;
+                    }
+                } catch (e) {}
+            }
+
+            function tryStartBgMusic() {
+                if (isMuted || musicAttempted || !bgMusic) return;
+                musicAttempted = true;
+                try {
+                    bgMusic.volume = 0.22;
+                    var p = bgMusic.play();
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(function () {
+                            startMusicBoxFallback();
+                        });
+                    }
+                } catch (e) {
+                    startMusicBoxFallback();
+                }
+            }
+
+            if (btnAudioToggle) {
+                btnAudioToggle.addEventListener('click', function () {
+                    isMuted = !isMuted;
+                    btnAudioToggle.textContent = isMuted ? '🔇' : '🔊';
+                    try {
+                        if (isMuted) {
+                            if (bgMusic) bgMusic.pause();
+                            stopMusicBoxFallback();
+                        } else {
+                            musicAttempted = false;
+                            tryStartBgMusic();
+                            playTone(659.25, 0.2, 0.06, 0);
+                        }
+                    } catch (e) {}
+                });
+            }
+
+            // 4. Hiệu ứng pháo giấy trái tim trên canvas
+            var canvas = document.getElementById('confetti-canvas');
+            var cCtx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+            var particles = [];
+            var animId = null;
+
+            function resizeCanvas() {
+                try {
+                    if (!canvas) return;
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                } catch (e) {}
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            function launchHeartConfetti() {
+                try {
+                    if (!cCtx || !canvas) return;
+                    var colors = ['#e11d48', '#ec4899', '#fb7185', '#f472b6', '#fda4af'];
+                    for (var i = 0; i < 48; i++) {
+                        particles.push({
+                            x: canvas.width * 0.5 + (Math.random() - 0.5) * 120,
+                            y: canvas.height * 0.55,
+                            vx: (Math.random() - 0.5) * 10,
+                            vy: -Math.random() * 11 - 4,
+                            size: 10 + Math.random() * 10,
+                            color: colors[i % colors.length],
+                            alpha: 1,
+                            rot: Math.random() * Math.PI * 2,
+                            vRot: (Math.random() - 0.5) * 0.15
+                        });
+                    }
+                    if (!animId) animateConfetti();
+                } catch (e) {}
+            }
+
+            function animateConfetti() {
+                if (!cCtx || !canvas) return;
+                cCtx.clearRect(0, 0, canvas.width, canvas.height);
+                particles = particles.filter(function (p) { return p.alpha > 0.02; });
+
+                particles.forEach(function (p) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.22;
+                    p.rot += p.vRot;
+                    p.alpha -= 0.014;
+
+                    cCtx.save();
+                    cCtx.globalAlpha = Math.max(0, p.alpha);
+                    cCtx.translate(p.x, p.y);
+                    cCtx.rotate(p.rot);
+                    cCtx.fillStyle = p.color;
+                    cCtx.font = p.size + 'px sans-serif';
+                    cCtx.fillText('❤', -p.size / 2, p.size / 2);
+                    cCtx.restore();
+                });
+
+                if (particles.length > 0) {
+                    animId = requestAnimationFrame(animateConfetti);
+                } else {
+                    animId = null;
+                    cCtx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            // 5. Hiệu ứng tim bay & hoa rơi nền (pointer-events: none)
+            var decorLayer = document.getElementById('decor-layer');
+            var floatSymbols = ['💗', '💕', '💖', '🌸', '❤️'];
+
+            function spawnFloatItem() {
+                try {
+                    if (!decorLayer) return;
+                    var el = document.createElement('span');
+                    el.className = 'bg-float';
+                    el.textContent = floatSymbols[Math.floor(Math.random() * floatSymbols.length)];
+                    el.style.left = (Math.random() * 100) + '%';
+                    el.style.fontSize = (14 + Math.random() * 14) + 'px';
+                    var duration = 6 + Math.random() * 6;
+                    el.style.animationDuration = duration + 's';
+                    decorLayer.appendChild(el);
+                    setTimeout(function () {
+                        if (el.parentNode) el.parentNode.removeChild(el);
+                    }, duration * 1000);
+                } catch (e) {}
+            }
+
+            for (var j = 0; j < 8; j++) {
+                setTimeout(spawnFloatItem, j * 400);
+            }
+            setInterval(spawnFloatItem, 950);
+
+            // 6. Xử lý nút ở Slide 1 (chuyển slide ngay lập tức, không bị âm thanh chặn)
+            var pleadMessages = [
+                'Mai chắc chưa? Nghĩ lại nha 🥺',
+                'Tú buồn xíu đó, bấm lại đi mà 😿',
+                'Thương Tú chút xíu thôi được hong? 💗',
+                'Đừng từ chối Tú mà, năn nỉ luôn ó 🥹',
+                'mai hog từ chối được nữa rùi đồng ý đi nhaa🥹❤️‍🩹'
+            ];
+            var noClickCount = 0;
+
+            if (btnYes) {
+                btnYes.addEventListener('click', function () {
+                    goToSlide(2);
+                    launchHeartConfetti();
+                    try {
+                        tryStartBgMusic();
+                        playChimeSound();
+                    } catch (e) {}
+                });
+            }
+
+            if (btnNo) {
+                btnNo.addEventListener('click', function () {
+                    try {
+                        tryStartBgMusic();
+                        playBoopSound();
+                    } catch (e) {}
+
+                    noClickCount += 1;
+                    var msgIndex = Math.min(noClickCount - 1, pleadMessages.length - 1);
+                    if (pleadText) {
+                        pleadText.textContent = pleadMessages[msgIndex];
+                        pleadText.classList.remove('shake');
+                        void pleadText.offsetWidth;
+                        pleadText.classList.add('shake');
+                    }
+
+                    if (noClickCount >= 5) {
+                        btnNo.classList.add('hidden');
+                        if (btnYes) btnYes.style.transform = 'scale(1.12)';
+                        return;
+                    }
+
+                    var scaleNo = Math.max(0.45, 1 - noClickCount * 0.14);
+                    var scaleYes = 1 + noClickCount * 0.06;
+                    btnNo.style.transform = 'scale(' + scaleNo.toFixed(2) + ')';
+                    if (btnYes) btnYes.style.transform = 'scale(' + scaleYes.toFixed(2) + ')';
+                });
+            }
+
+            // 7. Xử lý chuyển slide ở Menu trung tâm & các nút Quay lại
+            if (btnOpenLetter) {
+                btnOpenLetter.addEventListener('click', function () {
+                    goToSlide(3);
+                    try {
+                        tryStartBgMusic();
+                        playTone(587.33, 0.22, 0.06, 0);
+                    } catch (e) {}
+                });
+            }
+
+            if (btnOpenGift) {
+                btnOpenGift.addEventListener('click', function () {
+                    if (passwordError) passwordError.textContent = '';
+                    goToSlide(4);
+                    try {
+                        tryStartBgMusic();
+                        playTone(659.25, 0.22, 0.06, 0);
+                    } catch (e) {}
+                    if (passwordInput) {
+                        setTimeout(function () {
+                            try { passwordInput.focus(); } catch (e) {}
+                        }, 120);
+                    }
+                });
+            }
+
+            function backToHub() {
+                goToSlide(2);
+                try { playTone(523.25, 0.16, 0.05, 0); } catch (e) {}
+            }
+
+            if (btnBackFromLetter) btnBackFromLetter.addEventListener('click', backToHub);
+            if (btnBackFromGift) btnBackFromGift.addEventListener('click', backToHub);
+            if (btnBackFromReward) btnBackFromReward.addEventListener('click', backToHub);
+
+            // 8. Xử lý mật khẩu ở Slide 4
+            if (btnTogglePw && passwordInput) {
+                btnTogglePw.addEventListener('click', function () {
+                    var isHidden = passwordInput.type === 'password';
+                    passwordInput.type = isHidden ? 'text' : 'password';
+                    btnTogglePw.textContent = isHidden ? '🙈' : '👁️';
+                });
+            }
+
+            function checkGiftPassword() {
+                if (!passwordInput || !passwordError) return;
+                try { tryStartBgMusic(); } catch (e) {}
+
+                var entered = (passwordInput.value || '').trim().toLowerCase();
+                if (entered === 'mai yêu tú') {
+                    passwordError.textContent = '';
+                    passwordInput.value = '';
+                    goToSlide(5);
+                    launchHeartConfetti();
+                    try { playChimeSound(); } catch (e) {}
+                } else {
+                    try { playErrorSound(); } catch (e) {}
+                    passwordError.textContent = 'Sai mất rồi, Mai thử nghĩ lại câu 3 chữ ngọt ngào nào 🥺';
+                    passwordInput.classList.remove('shake');
+                    void passwordInput.offsetWidth;
+                    passwordInput.classList.add('shake');
+                    try { passwordInput.focus(); } catch (e) {}
+                }
+            }
+
+            if (btnUnlockGift) {
+                btnUnlockGift.addEventListener('click', checkGiftPassword);
+            }
+
+            if (passwordForm) {
+                passwordForm.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    checkGiftPassword();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
